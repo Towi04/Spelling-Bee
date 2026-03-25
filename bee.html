@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Bee CNCM Training</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bee: {
+                            yellow: '#FBBF24',
+                            gold: '#D97706',
+                            black: '#111827',
+                            deep: '#030712'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        * { -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: #030712;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='%23FBBF24' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .bee-float {
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .question-btn {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        .question-btn:active {
+            transform: scale(0.95);
+            background-color: #FBBF24;
+            color: #111827;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 pt-6 font-sans text-white">
+
+    <div class="max-w-md w-full flex flex-col items-center">
+        <header class="text-center mb-6 w-full flex flex-col items-center">
+            <img src="images/logo.png" alt="School Logo" class="h-20 w-auto mx-auto mb-3 object-contain">
+            
+            <div class="flex items-center gap-3 bg-bee-black/50 px-6 py-2 rounded-full border border-bee-yellow/20 backdrop-blur-sm">
+                <span class="text-3xl bee-float">🐝</span>
+                <div class="text-left">
+                    <h1 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-bee-yellow to-white tracking-tighter uppercase">CNCM Spelling Bee</h1>
+                    <p class="text-bee-yellow font-bold tracking-widest uppercase text-[10px]">1st Grade</p>
+                </div>
+            </div>
+        </header>
+
+        <div id="card-container" class="relative w-full aspect-[3/4] cursor-pointer perspective-1000 group mb-6" onclick="flipCard()">
+            <div id="card-inner" class="relative w-full h-full duration-700 transform-style-3d transition-transform">
+                
+                <div class="absolute w-full h-full backface-hidden bg-bee-black text-white rounded-3xl shadow-2xl p-8 flex flex-col items-center justify-center text-center overflow-hidden border-4 border-bee-yellow">
+                    <div id="front-visual" class="mb-4"></div>
+                    <h2 id="front-word" class="text-5xl font-black mb-6 tracking-tight text-white">Word</h2>
+                    
+                    <button onclick="playAudio(event)" class="bg-bee-yellow text-bee-black p-5 rounded-full transition-all group/btn active:scale-95 shadow-xl hover:bg-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                    </button>
+                    <p class="absolute bottom-8 text-[10px] text-bee-yellow font-bold uppercase tracking-widest">Tap to reveal clue</p>
+                </div>
+
+                <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-3xl shadow-2xl border-4 border-bee-gold/50 flex flex-col overflow-hidden">
+                    <div class="h-2/5 bg-slate-50 flex items-center justify-center border-b border-slate-100">
+                        <div id="back-visual"></div>
+                    </div>
+                    <div class="flex-1 p-6 flex flex-col items-center justify-center text-center bg-white space-y-4">
+                        <div>
+                            <span class="text-[10px] font-bold text-bee-gold uppercase tracking-widest block mb-1">Definition</span>
+                            <p id="back-def" class="text-lg font-medium text-slate-800 leading-tight italic">Loading...</p>
+                        </div>
+                        
+                        <div class="w-full bg-bee-yellow/10 rounded-2xl p-4 border border-bee-yellow/20">
+                            <span class="text-[9px] font-bold text-bee-gold uppercase tracking-widest block mb-1">Sample Sentence</span>
+                            <p id="back-sentence" class="text-sm text-slate-700 leading-relaxed font-semibold">"Loading sentence..."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full flex flex-col gap-4">
+            <div class="flex items-center justify-between bg-bee-black/80 backdrop-blur-sm rounded-full p-2 border border-bee-yellow/30 shadow-inner">
+                <button onclick="prevCard()" class="p-4 bg-bee-black hover:bg-bee-yellow hover:text-bee-black rounded-full transition-colors text-bee-yellow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span id="card-counter" class="font-black text-xl text-bee-yellow tracking-tighter">1 / 100</span>
+                <button onclick="nextCard()" class="p-4 bg-bee-black hover:bg-bee-yellow hover:text-bee-black rounded-full transition-colors text-bee-yellow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mb-8">
+                <button onclick="shuffleCards()" class="py-3 bg-bee-black hover:bg-bee-yellow hover:text-bee-black border border-bee-yellow/30 text-bee-yellow rounded-2xl font-bold transition-all active:scale-95">Shuffle</button>
+                <button onclick="resetCards()" class="py-3 bg-bee-black hover:bg-bee-yellow hover:text-bee-black border border-bee-yellow/30 text-bee-yellow rounded-2xl font-bold transition-all active:scale-95">Reset</button>
+            </div>
+        </div>
+
+
+        <div class="w-full mb-6 bg-bee-black/40 rounded-2xl p-4 border border-white/5">
+            <h3 class="text-[10px] font-black text-bee-yellow uppercase tracking-[0.2em] mb-3 text-center opacity-70">Competition Questions</h3>
+            <div class="flex flex-col gap-2">
+                <button class="question-btn py-2 px-4 rounded-xl text-xs font-bold text-left bg-bee-deep/50 hover:border-bee-yellow/50">
+                    🗣️ "Can you repeat it, please?"
+                </button>
+                <button class="question-btn py-2 px-4 rounded-xl text-xs font-bold text-left bg-bee-deep/50 hover:border-bee-yellow/50">
+                    📖 "Can you give me the definition?"
+                </button>
+                <button class="question-btn py-2 px-4 rounded-xl text-xs font-bold text-left bg-bee-deep/50 hover:border-bee-yellow/50">
+                    📝 "Can you use it in a sentence?"
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Los mismos datos y lógica del script anterior...
+        const originalData = [
+            { word: "Apple", def: "A round fruit that is red, green, or yellow.", emoji: "🍎", sentence: "I ate a crunchy red apple for my snack." },
+            { word: "Brave", def: "Not afraid to try or face danger.", emoji: "🦁", sentence: "The brave girl climbed to the top of the tree." },
+            { word: "Cloud", def: "A white or gray shape in the sky made of water.", emoji: "☁️", sentence: "That big white cloud looks like a fluffy sheep." },
+            { word: "Dance", def: "To move your body to music.", emoji: "💃", sentence: "We like to dance in the living room to our favorite song." },
+            { word: "Eagle", def: "A large bird that flies high in the sky.", emoji: "🦅", sentence: "The eagle used its sharp eyes to find a fish in the lake." },
+            { word: "Family", def: "People who are related to you.", emoji: "👨‍👩‍👧‍👦", sentence: "My family goes to the park together every Sunday." },
+            { word: "Garden", def: "A place where plants and flowers grow.", emoji: "🌻", sentence: "There are beautiful red roses growing in our garden." },
+            { word: "Happy", def: "Feeling joy or pleasure.", emoji: "😊", sentence: "I feel very happy when I play with my friends." },
+            { word: "Island", def: "Land surrounded by water.", emoji: "🏝️", sentence: "We took a small boat to visit the tropical island." },
+            { word: "Jump", def: "To push yourself off the ground with your feet.", emoji: "🦘", sentence: "How high can you jump on the trampoline?" },
+            { word: "Kind", def: "Nice and caring to others.", emoji: "🧡", sentence: "It is kind to help someone when they fall down." },
+            { word: "Laugh", def: "To make a happy sound with your voice.", emoji: "😂", sentence: "The funny clown made all the children laugh." },
+            { word: "Mountain", def: "Very high land that rises above the ground.", emoji: "🏔️", sentence: "The top of the mountain was covered in white snow." },
+            { word: "Night", def: "The time when it is dark outside.", emoji: "🌙", sentence: "The stars come out and shine brightly at night." },
+            { word: "Ocean", def: "A very large body of salt water.", emoji: "🌊", sentence: "The ocean is full of colorful fish and big whales." },
+            { word: "Plant", def: "A living thing that grows in soil.", emoji: "🌱", sentence: "Remember to water your plant so it grows tall." },
+            { word: "Queen", def: "A woman who rules a country.", emoji: "👑", sentence: "The queen wore a golden crown during the parade." },
+            { word: "River", def: "Water that flows across the land.", emoji: "🛶", sentence: "We saw ducks swimming down the quiet river." },
+            { word: "Sun", def: "The star that gives us light and heat.", emoji: "☀️", sentence: "The sun is very hot and bright today." },
+            { word: "Tree", def: "A tall plant with a trunk and branches.", emoji: "🌳", sentence: "The old oak tree provides lots of shade." },
+            { word: "Animal", def: "A living creature like a dog or cat.", emoji: "🐾", sentence: "My favorite animal at the zoo is the tall giraffe." },
+            { word: "Beautiful", def: "Very pretty to look at.", emoji: "✨", sentence: "The butterfly has beautiful wings with many colors." },
+            { word: "Circle", def: "A round shape.", emoji: "⭕", sentence: "The wheels on the bus are in the shape of a circle." },
+            { word: "Different", def: "Not the same.", emoji: "🌗", sentence: "Every person has a different and special fingerprint." },
+            { word: "Energy", def: "The power to move or work.", emoji: "⚡", sentence: "Eating a healthy breakfast gives you lots of energy." },
+            { word: "Friend", def: "A person you like and trust.", emoji: "🤝", sentence: "I shared my lunch with my best friend today." },
+            { word: "Giant", def: "Very big.", emoji: "🐘", sentence: "The giant elephant moved slowly through the grass." },
+            { word: "Honest", def: "Telling the truth.", emoji: "😇", sentence: "Being honest means telling the truth even when it's hard." },
+            { word: "Important", def: "Having great value or meaning.", emoji: "⭐", sentence: "It is important to listen when the teacher is talking." },
+            { word: "Journey", def: "A trip from one place to another.", emoji: "🛤️", sentence: "Our journey to my grandma's house took all day." },
+            { word: "Knowledge", def: "Information and facts you learn.", emoji: "📖", sentence: "You can gain a lot of knowledge by reading books." },
+            { word: "Library", def: "A place where you can borrow books.", emoji: "🏛️", sentence: "The library is a quiet place to read and study." },
+            { word: "Minute", def: "A unit of time (60 seconds).", emoji: "⏱️", sentence: "Please wait one minute while I tie my shoes." },
+            { word: "Nature", def: "Plants, animals, and the world around us.", emoji: "🌿", sentence: "We took a walk to enjoy the beauty of nature." },
+            { word: "Office", def: "A place where people work.", emoji: "💼", sentence: "My dad works in a big office in the city." },
+            { word: "Picture", def: "An image made with a camera or drawing.", emoji: "🖼️", sentence: "I drew a picture of my house and colored it." },
+            { word: "Quiet", def: "Making little or no noise.", emoji: "🤫", sentence: "Please be quiet while the baby is sleeping." },
+            { word: "Rain", def: "Water that falls from clouds.", emoji: "🌧️", sentence: "The rain helps the flowers grow in the springtime." },
+            { word: "School", def: "A place where students learn.", emoji: "🏫", sentence: "I learn many new things every day at school." },
+            { word: "Travel", def: "To go from one place to another.", emoji: "✈️", sentence: "We will travel by plane to visit our cousins." },
+            { word: "Umbrella", def: "Something you use to stay dry in the rain.", emoji: "☂️", sentence: "Don't forget your umbrella because it is raining outside." },
+            { word: "Village", def: "A small town.", emoji: "🏡", sentence: "The small village has only one little grocery store." },
+            { word: "Window", def: "An opening in a wall with glass.", emoji: "🪟", sentence: "I looked out the window and saw a blue bird." },
+            { word: "Yellow", def: "A bright color like the sun.", emoji: "💛", sentence: "The little ducklings are bright yellow and very soft." },
+            { word: "Zoo", def: "A place where animals are kept.", emoji: "🦒", sentence: "We saw lions and tigers when we went to the zoo." },
+            { word: "Adventure", def: "An exciting experience.", emoji: "🤠", sentence: "Exploring the dark cave was a scary adventure." },
+            { word: "Balance", def: "To keep steady and not fall.", emoji: "⚖️", sentence: "You need good balance to walk across the wooden beam." },
+            { word: "Careful", def: "Trying not to make mistakes.", emoji: "⚠️", sentence: "Be careful not to spill the glass of milk." },
+            { word: "Dangerous", def: "Not safe.", emoji: "🚫", sentence: "It is dangerous to cross the street without looking." },
+            { word: "Excited", def: "Very happy and full of energy.", emoji: "🤩", sentence: "I am so excited for my birthday party tomorrow!" },
+            { word: "Forest", def: "A large area full of trees.", emoji: "🌲", sentence: "Many wild animals live deep inside the green forest." },
+            { word: "Grateful", def: "Feeling thankful.", emoji: "🙏", sentence: "I am grateful for all the help my parents give me." },
+            { word: "Healthy", def: "Feeling well and strong.", emoji: "🍎", sentence: "Eating fruits and vegetables helps you stay healthy." },
+            { word: "Insect", def: "A small animal with six legs.", emoji: "🐜", sentence: "An ant is a very small and busy insect." },
+            { word: "Jungle", def: "A forest in a hot place.", emoji: "🌴", sentence: "The jungle is full of monkeys and colorful birds." },
+            { word: "Kitchen", def: "A room where food is prepared.", emoji: "🍳", sentence: "My mom is cooking a delicious dinner in the kitchen." },
+            { word: "Leader", def: "A person who guides others.", emoji: "📣", sentence: "The leader of the group showed us which way to go." },
+            { word: "Market", def: "A place to buy and sell things.", emoji: "🛒", sentence: "We bought fresh apples and bread at the market." },
+            { word: "Neighbor", def: "A person who lives near you.", emoji: "🏠", sentence: "My neighbor gave me some cookies this afternoon." },
+            { word: "Opinion", def: "What someone thinks or believes.", emoji: "🗣️", sentence: "In my opinion, chocolate is the best ice cream." },
+            { word: "Problem", def: "Something that needs a solution.", emoji: "🧩", sentence: "The math problem was hard, but I found the answer." },
+            { word: "Question", def: "Something you ask to get information.", emoji: "❓", sentence: "If you are confused, you should ask a question." },
+            { word: "Respect", def: "Being polite and kind to others.", emoji: "🙌", sentence: "We show respect by using our manners every day." },
+            { word: "Smile", def: "A happy expression on your face.", emoji: "😊", sentence: "A big smile can make someone else feel happy too." },
+            { word: "Talent", def: "A special skill.", emoji: "🎨", sentence: "He has a great talent for playing the guitar." },
+            { word: "Uniform", def: "Special clothes worn by students.", emoji: "👔", sentence: "I wear a blue and white uniform to school." },
+            { word: "Vacation", def: "Time when you do not work or study.", emoji: "🏖️", sentence: "We went swimming every day during our vacation." },
+            { word: "Weather", def: "The condition of the air outside.", emoji: "🌡️", sentence: "The weather forecast says it will be sunny tomorrow." },
+            { word: "Xylophone", def: "A musical instrument made of wooden bars.", emoji: "🎹", sentence: "She played a happy song on her colorful xylophone." },
+            { word: "Young", def: "Not old.", emoji: "👶", sentence: "A puppy is a young dog that loves to play." },
+            { word: "Answer", def: "What you say after a question.", emoji: "✅", sentence: "I knew the correct answer to the teacher's question." },
+            { word: "Build", def: "To make something by putting parts together.", emoji: "🧱", sentence: "I used wooden blocks to build a tall tower." },
+            { word: "Create", def: "To make something new.", emoji: "🎨", sentence: "I want to create a beautiful painting today." },
+            { word: "Dream", def: "Pictures or ideas while sleeping.", emoji: "😴", sentence: "I had a funny dream about a flying elephant." },
+            { word: "Earth", def: "The planet where we live.", emoji: "🌍", sentence: "The Earth is the only planet that we know has life." },
+            { word: "Favorite", def: "The one you like the most.", emoji: "❤️", sentence: "Pizza is my favorite food in the whole world." },
+            { word: "Grow", def: "To become bigger.", emoji: "📈", sentence: "Puppies grow into big dogs very quickly." },
+            { word: "Help", def: "To make something easier for someone.", emoji: "🤲", sentence: "Please help your brother clean up his toys." },
+            { word: "Imagine", def: "To think of something in your mind.", emoji: "💭", sentence: "Can you imagine what it would be like to live underwater?" },
+            { word: "Join", def: "To become part of a group.", emoji: "➕", sentence: "I want to join the soccer team this year." },
+            { word: "Keep", def: "To continue having something.", emoji: "📦", sentence: "You should keep your room clean and tidy." },
+            { word: "Learn", def: "To get knowledge or skills.", emoji: "🎓", sentence: "I go to school to learn how to read and write." },
+            { word: "Magic", def: "Something that seems impossible.", emoji: "🪄", sentence: "The magician did a magic trick with a rabbit." },
+            { word: "Need", def: "Something necessary.", emoji: "🥛", sentence: "Our bodies need water and healthy food to live." },
+            { word: "Open", def: "Not closed.", emoji: "🔓", sentence: "Please open the door so we can go outside." },
+            { word: "Play", def: "To have fun with games or toys.", emoji: "🎮", sentence: "The kittens like to play with a ball of yarn." },
+            { word: "Read", def: "To look at words and understand them.", emoji: "📚", sentence: "I like to read a storybook before I go to sleep." },
+            { word: "Share", def: "To give part of something to others.", emoji: "🍰", sentence: "It is nice to share your snacks with your friends." },
+            { word: "Think", def: "To use your mind.", emoji: "🧠", sentence: "Take a moment to think before you answer." },
+            { word: "Use", def: "To do something with an object.", emoji: "🛠️", sentence: "I use a pencil to write my name on the paper." },
+            { word: "Voice", def: "The sound you make when you speak.", emoji: "🗣️", sentence: "She has a very soft and quiet speaking voice." },
+            { word: "Write", def: "To put words on paper.", emoji: "✍️", sentence: "I will write a letter to my pen pal today." },
+            { word: "Extra", def: "More than usual.", emoji: "➕", sentence: "I brought an extra pencil just in case mine breaks." },
+            { word: "Yesterday", def: "The day before today.", emoji: "📅", sentence: "Yesterday was Sunday, so we did not have school." },
+            { word: "Zero", def: "The number 0.", emoji: "0️⃣", sentence: "Five minus five equals zero." },
+            { word: "Bright", def: "Full of light.", emoji: "💡", sentence: "The flashlight is very bright in the dark room." },
+            { word: "Courage", def: "Being brave in hard situations.", emoji: "🛡️", sentence: "It takes courage to try something new for the first time." },
+            { word: "Discover", def: "To find something new.", emoji: "🔎", sentence: "I want to discover where the birds hide their nests." },
+            { word: "Effort", def: "Trying hard to do something.", emoji: "🏋️", sentence: "Learning to ride a bike takes a lot of effort." },
+            { word: "Future", def: "The time that is coming next.", emoji: "🚀", sentence: "In the future, I want to be an astronaut." }
+        ];
+
+        let cardsData = [...originalData];
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        function updateCardDisplay() {
+            const data = cardsData[currentIndex];
+            const cardInner = document.getElementById('card-inner');
+            const frontVisual = document.getElementById('front-visual');
+            const backVisual = document.getElementById('back-visual');
+            
+            document.getElementById('front-word').textContent = data.word;
+            document.getElementById('back-def').textContent = data.def;
+            document.getElementById('back-sentence').textContent = `"${data.sentence}"`;
+
+            const imgPath = `images/${data.word.toLowerCase()}.png`;
+            const testImg = new Image();
+            testImg.src = imgPath;
+            
+            testImg.onload = () => {
+                frontVisual.innerHTML = `<img src="${imgPath}" class="w-32 h-32 object-contain rounded-lg">`;
+                backVisual.innerHTML = `<img src="${imgPath}" class="w-40 h-40 object-contain">`;
+            };
+            testImg.onerror = () => {
+                frontVisual.innerHTML = `<span class="text-7xl">${data.emoji}</span>`;
+                backVisual.innerHTML = `<span class="text-[110px]">${data.emoji}</span>`;
+            };
+
+            document.getElementById('card-counter').textContent = `${currentIndex + 1} / ${cardsData.length}`;
+            
+            if (isFlipped) {
+                isFlipped = false;
+                cardInner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function playAudio(event) {
+            event.stopPropagation();
+            const word = cardsData[currentIndex].word.toLowerCase();
+            const audio = new Audio(`audios/${word}.mp3`);
+            audio.play().catch(e => console.log("Audio not found: " + word));
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            document.getElementById('card-inner').classList.toggle('rotate-y-180');
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % cardsData.length;
+            updateCardDisplay();
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + cardsData.length) % cardsData.length;
+            updateCardDisplay();
+        }
+
+        function shuffleCards() {
+            cardsData.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            updateCardDisplay();
+        }
+
+        function resetCards() {
+            cardsData = [...originalData];
+            currentIndex = 0;
+            updateCardDisplay();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') prevCard();
+            if (e.key === ' ') { e.preventDefault(); flipCard(); }
+        });
+
+        updateCardDisplay();
+    </script>
+</body>
+</html>
